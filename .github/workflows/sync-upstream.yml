@@ -2,11 +2,13 @@
 # is merged into main. Tags and other branches are not copied. The job fails, and changes
 # nothing, when the merge conflicts with changes made here.
 #
-# The push is made with a deploy key of this repository (secret SYNC_DEPLOY_KEY, write access)
-# when there is one, and with the workflow's own token otherwise. GitHub refuses a push from the
-# token when it brings a change to a file under .github/workflows, so without the key the job
-# fails from the first upstream change to a workflow on. A push made with the key starts this
-# repository's workflows as any push does; one made with the token does not.
+# The push is made with the first of these that is set: a deploy key of this repository with
+# write access (secret SYNC_DEPLOY_KEY), a personal access token that may write contents and
+# workflows here (secret SYNC_TOKEN), the workflow's own token. GitHub refuses a push from the
+# workflow's own token when it brings a change to a file under .github/workflows, so with neither
+# secret the job fails from the first upstream change to a workflow on. A push made with a secret
+# starts this repository's workflows as any push does; one made with the workflow's token does
+# not.
 name: sync-upstream
 
 on:
@@ -31,6 +33,7 @@ jobs:
           ref: main
           fetch-depth: 0
           ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
 
       - name: Fetch upstream
         run: |
