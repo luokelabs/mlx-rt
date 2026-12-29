@@ -82,7 +82,7 @@ Apple M5 and later, build with `MACOSX_DEPLOYMENT_TARGET=26.2` ([Build](#build))
 from source and takes several minutes.
 
 ```sh
-git clone --recurse-submodules https://github.com/Keith-CY/mlx-rt
+git clone --recurse-submodules https://github.com/luokelabs/mlx-rt
 cd mlx-rt
 cargo run --release -p serve -- --model <the model directory>
 # mlx-rt-serve: ... on http://127.0.0.1:8080 once the model is loaded
@@ -228,7 +228,7 @@ See [docs/design.md](docs/design.md) for the design, its milestones and where it
 Apple silicon, macOS 14 or later, Xcode with the Metal toolchain, CMake, Rust 1.85 or later.
 
 ```sh
-git clone --recurse-submodules https://github.com/Keith-CY/mlx-rt
+git clone --recurse-submodules https://github.com/luokelabs/mlx-rt
 cd mlx-rt
 cargo test
 ```
