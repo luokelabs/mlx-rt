@@ -1,0 +1,54 @@
+# Once a day (and by hand), bring this repository up to date with Keith-CY/mlx-rt: upstream main
+# is merged into main. Tags and other branches are not copied. The job fails, and changes
+# nothing, when the merge conflicts with changes made here.
+#
+# The push is made with the first of these that is set: a deploy key of this repository with
+# write access (secret SYNC_DEPLOY_KEY), a personal access token that may write contents and
+# workflows here (secret SYNC_TOKEN), the workflow's own token. GitHub refuses a push from the
+# workflow's own token when it brings a change to a file under .github/workflows, so with neither
+# secret the job fails from the first upstream change to a workflow on. A push made with a secret
+# starts this repository's workflows as any push does; one made with the workflow's token does
+# not.
+name: sync-upstream
+
+on:
+  schedule:
+    - cron: "47 19 * * *" # 03:47 in UTC+8
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+
+jobs:
+  sync:
+    if: github.repository == 'luokelabs/mlx-rt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/Keith-CY/mlx-rt.git
+          git fetch --no-tags upstream main
+
+      - name: Merge upstream main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "main already has everything from upstream" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          new="$(git rev-list --count HEAD..upstream/main)"
+          git merge --no-edit -m "Merge upstream main" upstream/main
+          git push origin HEAD:main
+          echo "merged $new commits, up to $(git rev-parse upstream/main)" >> "$GITHUB_STEP_SUMMARY"
